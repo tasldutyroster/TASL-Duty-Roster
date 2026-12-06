@@ -284,6 +284,12 @@ def nav_settings(sub_name):
     st.session_state["settings_sub"] = sub_name
     st.rerun()
 
+def prev_dash_day():
+    st.session_state["dash_date_val"] = st.session_state["dash_date_val"] - timedelta(days=1)
+
+def next_dash_day():
+    st.session_state["dash_date_val"] = st.session_state["dash_date_val"] + timedelta(days=1)
+
 # ==============================================================================
 # 2. DESIGN SYSTEM & CSS
 # ==============================================================================
@@ -664,15 +670,11 @@ if current_view == "Dashboard":
     st.markdown(f'<p style="font-size:{font_size}; font-weight:700; margin-bottom:4px; color:{cal_palette["text_main"]};">🗓️ Select Dashboard Date:</p>', unsafe_allow_html=True)
     col_prev, col_date, col_next, col_d2 = st.columns([0.35, 1.3, 0.35, 4])
     with col_prev:
-        if st.button("◀", key="dash_prev_day", use_container_width=True, help="Previous Date"):
-            st.session_state["dash_date_val"] = st.session_state["dash_date_val"] - timedelta(days=1)
-            st.rerun()
+        st.button("◀", key="dash_prev_day", use_container_width=True, help="Previous Date", on_click=prev_dash_day)
     with col_date:
         dash_date = st.date_input("Select Dashboard Date", key="dash_date_val", label_visibility="collapsed")
     with col_next:
-        if st.button("▶", key="dash_next_day", use_container_width=True, help="Next Date"):
-            st.session_state["dash_date_val"] = st.session_state["dash_date_val"] + timedelta(days=1)
-            st.rerun()
+        st.button("▶", key="dash_next_day", use_container_width=True, help="Next Date", on_click=next_dash_day)
     with col_d2:
         st.caption("*The dashboard automatically pulls shift assignments directly from the Duty Roster matrix for the date selected.*")
         
