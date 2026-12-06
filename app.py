@@ -4,7 +4,7 @@ import numpy as np
 import os
 import json
 import base64
-from datetime import datetime
+from datetime import datetime, timedelta
 import io
 import calendar
 import shutil
@@ -231,6 +231,8 @@ def initialize_session():
         st.session_state["roster_sub"] = "Calendar Grid"
     if "settings_sub" not in st.session_state:
         st.session_state["settings_sub"] = "Staff"
+    if "dash_date_val" not in st.session_state:
+        st.session_state["dash_date_val"] = datetime.now().date()
         
     if "settings_authenticated" not in st.session_state:
         st.session_state["settings_authenticated"] = False
@@ -659,9 +661,18 @@ if current_view == "Dashboard":
     else:
         st.markdown('<div class="banner-wrapper"><div class="banner-default"><h2 style="margin:0; font-size: 1.4rem; font-weight: 800; color: #FFFFFF;">TASL Shift & Attendance Calendar</h2><p style="margin: 3px 0 0 0; opacity: 0.85; font-size: 0.9rem; color: #FFFFFF;">Real-time attendance tracking and leave administration.</p></div></div>', unsafe_allow_html=True)
 
-    col_d1, col_d2 = st.columns([1, 4])
-    with col_d1:
-        dash_date = st.date_input("🗓️ Select Dashboard Date:", value=datetime.now())
+    st.markdown(f'<p style="font-size:{font_size}; font-weight:700; margin-bottom:4px; color:{cal_palette["text_main"]};">🗓️ Select Dashboard Date:</p>', unsafe_allow_html=True)
+    col_prev, col_date, col_next, col_d2 = st.columns([0.35, 1.3, 0.35, 4])
+    with col_prev:
+        if st.button("◀", key="dash_prev_day", use_container_width=True, help="Previous Date"):
+            st.session_state["dash_date_val"] = st.session_state["dash_date_val"] - timedelta(days=1)
+            st.rerun()
+    with col_date:
+        dash_date = st.date_input("Select Dashboard Date", key="dash_date_val", label_visibility="collapsed")
+    with col_next:
+        if st.button("▶", key="dash_next_day", use_container_width=True, help="Next Date"):
+            st.session_state["dash_date_val"] = st.session_state["dash_date_val"] + timedelta(days=1)
+            st.rerun()
     with col_d2:
         st.caption("*The dashboard automatically pulls shift assignments directly from the Duty Roster matrix for the date selected.*")
         
